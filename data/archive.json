@@ -28,5 +28,10 @@
   "ko": "대리 모델 기반 능동학습과 하이브리드 양자 알고리즘의 실용적 한계 극복 흐름",
   "en": "Surrogate-Based Active Learning and Practical Limits of Hybrid Quantum Algorithms",
   "has_en": true
+ },
+ "2026-11-05": {
+  "ko": "물리 제약과 대리 모델이 설계와 양자 실험의 비용을 줄인다",
+  "en": "Physical Constraints and Surrogate Models Reduce the Cost of Design and Quantum Experiments",
+  "has_en": true
  }
 }
