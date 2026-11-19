@@ -38,5 +38,10 @@
   "ko": "수학적 제약 조건을 내장한 대리 모델과 회로 효율화 기술이 고차원 탐색과 양자 응용의 실용성을 끌어올리고 있다.",
   "en": "Surrogate models with built-in mathematical constraints and circuit efficiency techniques improve the practicality of high-dimensional search and quantum applications.",
   "has_en": true
+ },
+ "2026-11-19": {
+  "ko": "베이지안 최적화와 양자 알고리즘을 이용한 표본 효율 향상 및 물리 시뮬레이션의 진화",
+  "en": "Improving Sample Efficiency and Physical Simulations Using Bayesian Optimization and Quantum Algorithms",
+  "has_en": true
  }
 }
