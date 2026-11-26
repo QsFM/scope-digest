@@ -43,5 +43,10 @@
   "ko": "베이지안 최적화와 양자 알고리즘을 이용한 표본 효율 향상 및 물리 시뮬레이션의 진화",
   "en": "Improving Sample Efficiency and Physical Simulations Using Bayesian Optimization and Quantum Algorithms",
   "has_en": true
+ },
+ "2026-11-26": {
+  "ko": "도메인 지식과 사전학습 모델 결합으로 블랙박스 최적화와 시뮬레이션 한계를 극복하다",
+  "en": "Overcoming Black-Box Optimization and Simulation Limits by Combining Domain Knowledge with Pretrained Models",
+  "has_en": true
  }
 }
