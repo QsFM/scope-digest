@@ -48,5 +48,10 @@
   "ko": "도메인 지식과 사전학습 모델 결합으로 블랙박스 최적화와 시뮬레이션 한계를 극복하다",
   "en": "Overcoming Black-Box Optimization and Simulation Limits by Combining Domain Knowledge with Pretrained Models",
   "has_en": true
+ },
+ "2026-12-03": {
+  "ko": "대리 모델과 양자 분할 기법을 결합한 다차원 구조 최적화의 진전",
+  "en": "Advances in Multidimensional Structural Optimization Combining Surrogate Models and Quantum Decomposition Techniques",
+  "has_en": true
  }
 }
