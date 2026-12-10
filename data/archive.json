@@ -53,5 +53,10 @@
   "ko": "대리 모델과 양자 분할 기법을 결합한 다차원 구조 최적화의 진전",
   "en": "Advances in Multidimensional Structural Optimization Combining Surrogate Models and Quantum Decomposition Techniques",
   "has_en": true
+ },
+ "2026-12-10": {
+  "ko": "양자 시뮬레이션 고도화와 고차원 최적화의 접점 확장이 연구 효율성을 높인다.",
+  "en": "This issue: 360 papers, 5 fields",
+  "has_en": true
  }
 }
