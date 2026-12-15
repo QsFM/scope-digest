@@ -69,6 +69,80 @@ topics:
       - {name: IEEE Electron Device Letters, issn: 0741-3106}
       - {name: IEEE Transactions on Electron Devices, issn: 0018-9383}
 
+  Thin-Film Photonics & Sputtering:
+    label: 박막 포토닉스·스퍼터 공정 (상변화 물질·투명전극·광학 코팅)
+    keywords: [sputtered, sputtering, magnetron sputtering, optical coating, multilayer thin film, thin film interference, structural color, phase change material, vanadium dioxide, Ge2Sb2Te5, transparent conductive oxide, epsilon near zero, ultrathin metal film, Fabry-Perot cavity, electrochromic]
+    journals:
+      - {name: Advanced Materials, issn: 0935-9648}
+      - {name: Advanced Functional Materials, issn: 1616-301X}
+      - {name: Advanced Optical Materials, issn: 2195-1071}
+      - {name: ACS Photonics, issn: 2330-4022}
+      - {name: Nano Letters, issn: 1530-6984}
+      - {name: ACS Nano, issn: 1936-0851}
+      - {name: "Light: Science & Applications", issn: 2047-7538}
+      - {name: Laser & Photonics Reviews, issn: 1863-8880}
+      - {name: Nanophotonics, issn: 2192-8614}
+      - {name: Nature Communications, issn: 2041-1723}
+  Ultrafast Laser Processing:
+    label: 펨토초 레이저 가공·초고속 광학
+    keywords: [femtosecond laser, ultrafast laser, laser direct writing, laser-induced periodic surface structures, LIPSS, laser ablation, two-photon polymerization, laser micromachining, laser nanofabrication, ultrafast spectroscopy, pump-probe, nonlinear metasurface, high harmonic generation]
+    journals:
+      - {name: "Light: Advanced Manufacturing", issn: 2689-9620}
+      - {name: International Journal of Extreme Manufacturing, issn: 2631-8644}
+      - {name: Ultrafast Science, issn: 2765-8791}
+      - {name: Opto-Electronic Advances, issn: 2096-4579}
+      - {name: "Light: Science & Applications", issn: 2047-7538}
+      - {name: Nature Photonics, issn: 1749-4885}
+      - {name: Optica, issn: 2334-2536}
+      - {name: Laser & Photonics Reviews, issn: 1863-8880}
+      - {name: Advanced Materials, issn: 0935-9648}
+      - {name: Nano Letters, issn: 1530-6984}
+
+# ---- 연구실 장비·역량 (v7). 논문 초록에 이 표현이 있으면 "연결 장비"로 표시하고, 실험 검증 제안의 근거로 쓴다.
+lab:
+  capabilities:
+    스퍼터 박막 증착:
+      terms: [thin film, sputter, magnetron, coating, multilayer, oxide film, metal film, film deposition, phase change material, vanadium dioxide, indium tin oxide, transparent conductive, transparent electrode, epsilon near zero]
+    펨토초 레이저 가공·측정:
+      terms: [femtosecond, ultrafast, laser processing, laser writing, laser ablation, laser induced, laser patterning, laser textur, pulsed laser, two photon, pump probe, nonlinear optic]
+    메타표면·전자기 설계:
+      terms: [metasurface, metamaterial, antenna, electromagnetic, microwave, terahertz, millimeter wave, radar, absorber, frequency selective, wireless, radome, radiative cooling, infrared emissivity]
+
+# ---- 아웃라이어(분야 밖) 논문 (v7)
+# 대표 저널에서 넓은 검색어로 모은 뒤, 위 topics 에 걸리지 않는 논문 중
+# (1) 연구실 장비·역량과 이어지는 표현이 있고 (2) 우리 분야 논문들과 거리가 먼 것을 고른다.
+horizon:
+  enabled: true
+  topic: Outlier Horizons
+  label: 아웃라이어·분야 밖 논문 (우리 장비로 옮겨 볼 수 있는 것)
+  max_papers: 10            # 이번 호에 싣는 최대 편수 (한 저널당 최대 3편)
+  per_query: 25             # 검색어당 가져오는 편수
+  min_capability_hits: 1    # 연구실 장비·역량 표현이 이만큼 이상 있어야 후보
+  queries: [thin film, coating, femtosecond laser, laser processing, electromagnetic wave, antenna, infrared, optical, wearable, soft robotics, biosensor, implantable device, thermal management, energy harvesting, solar, 6G communication, LiDAR, augmented reality display, neuromorphic, anti-counterfeiting]
+  journals:
+    - {name: Nature, issn: 0028-0836}
+    - {name: Science, issn: 0036-8075}
+    - {name: Science Advances, issn: 2375-2548}
+    - {name: Nature Communications, issn: 2041-1723}
+    - {name: Nature Materials, issn: 1476-1122}
+    - {name: Nature Electronics, issn: 2520-1131}
+    - {name: Nature Nanotechnology, issn: 1748-3387}
+    - {name: Nature Photonics, issn: 1749-4885}
+    - {name: "Light: Science & Applications", issn: 2047-7538}
+    - {name: Advanced Materials, issn: 0935-9648}
+
+# ---- 연구 제안 구성 (v7)
+proposals:
+  count: 5                  # 제안 개수
+  min_outlier: 2            # 분야 밖 논문을 우리 장비·역량으로 옮기는 아웃라이어 제안 최소 개수
+  min_experimental: 3       # 연구실 장비로 시료를 만들고 측정해 검증하는 제안 최소 개수
+  max_simulation_only: 1    # 시뮬레이션·양자 계산만으로 끝나는 제안 최대 개수
+
+# ---- 교차 갭 집계 (최근 1년, OpenAlex 건수). mine x ext 조합마다 호출 1회
+gaps:
+  mine: [bayesian optimization, quantum annealing, metasurface, active learning, sim-to-real, femtosecond laser, sputtering, phase change material]
+  ext: [large language model, diffusion model, graph neural network, physics-informed neural network, reinforcement learning, foundation model, uncertainty quantification, wearable electronics, biosensor, 6G, LiDAR, thermal management]
+
 # arXiv 프리프린트는 ML 방법론 키워드만 (cs.LG, stat.ML)
 preprint:
   enabled: true
@@ -102,7 +176,7 @@ llm:                      # 키가 없으면 해당 provider 는 건너뜀. 둘 
   providers: [khu, gemini]          # 시도 순서. khu = ChatKHU API Gateway(KHU_API_KEY), gemini = Google 무료(GEMINI_API_KEY)
   khu_models: [gpt-5.6-sol, gemini-3.1-pro-preview]   # ChatKHU 모델 id. 크레딧 차감량을 보고 조정 (GET /models/ 로 가능한 목록 확인)
   models: [gemini-3.8-flash, gemini-3.7-flash, gemini-3.6-flash, gemini-3.5-flash, gemini-3.5-flash-lite, gemini-3.1-flash-lite]   # Google 직접 호출용
-  papers_per_topic: 10
+  papers_per_topic: 8               # 분야가 8개(아웃라이어 포함)로 늘어 10 -> 8
   max_tokens: 32000                 # 한 번에 받을 최대 출력(서술이 길어져 늘림)
   polish: true                      # 한글 초안을 한 번 더 다듬는 호출(+1회). 크레딧이 부족하면 false
   tone: plain                       # plain = ~다 체, polite = ~합니다 체

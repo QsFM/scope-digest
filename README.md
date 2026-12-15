@@ -2,7 +2,7 @@
 연구주제 기반 주간 논문 리포트. 결과는 `docs/`의 HTML/TXT로 생성되고 GitHub Pages로 읽습니다. 메일·비밀번호 불필요.
 
 ## 구조
-수집(OpenAlex → 막히면 Crossref, arXiv는 ML 방법론만) → 키워드 일치로 분야 분류 → 급상승 표현·교차 갭 집계 → (선택) Gemini가 서술형 리포트 작성 → docs/ 저장
+수집(OpenAlex → 막히면 Crossref, arXiv는 ML 방법론만) → 키워드 일치로 분야 분류 → 아웃라이어(분야 밖) 논문 선정 → 급상승 표현·교차 갭 집계 → (선택) Gemini가 서술형 리포트 작성 → docs/ 저장
 
 - ML 방법론 분야: 저널 제한 없음 (+ arXiv 프리프린트)
 - 그 외 분야: `config.yaml`의 `journals`(SCIE 저널 ISSN 10개씩)로 한정
@@ -45,3 +45,12 @@
 - **중복 제외**: 이전 호에 실린 논문(DOI, arXiv 번호, 제목이 같은 것)은 다음 호에서 뺍니다. 기록은 `data/seen.json`(공개되지 않는 폴더)입니다. 같은 날짜 재실행은 영향이 없습니다. 최초 1회는 이미 발행된 암호화 txt 문서에서 기록을 복원합니다. 끄려면 `dedupe_history: false`.
 - **암호 교체**: Secret `OLD_PAGE_PASSWORD`에 직전 암호를 넣고 `PAGE_PASSWORD`를 새 암호로 바꾼 뒤 실행하면 `docs/`의 기존 페이지가 모두 새 암호로 다시 암호화됩니다. 성공하면 `data/pwcheck.json`에 지문이 저장되어 다음 주부터는 점검을 건너뜁니다. 성공 후 `OLD_PAGE_PASSWORD`는 지우세요.
 - **양자 분야**: `Quantum Algorithms & NISQ`(신규)와 `Quantum Computing for Practical Applications`(응용으로 재정의) 두 분야로 나누고, 둘 다 arXiv `quant-ph`를 함께 검색합니다(`preprint.extra`).
+
+## v7 변경: 분야 밖 논문을 엮는 아웃라이어 추천
+추천 주제가 이미 하는 연구 안에서만 맴돌던 문제를 줄이려고 세 가지를 바꿨습니다.
+- **장비 분야 추가**: `Thin-Film Photonics & Sputtering`(스퍼터 박막·상변화·투명전극·광학 코팅)과 `Ultrafast Laser Processing`(펨토초 레이저 가공·초고속 광학) 두 분야를 저널 목록과 함께 넣었습니다.
+- **아웃라이어 논문**: `horizon` 설정의 대표 저널(Nature, Science, Science Advances, Nature 자매지, Light, Advanced Materials)에서 넓은 검색어(박막, 레이저, 웨어러블, 바이오센서, 6G, LiDAR 등)로 후보를 모읍니다. 그중 (1) 우리 키워드 분야에 걸리지 않고 (2) 초록에 연구실 장비·역량(`lab.capabilities`) 표현이 있으며 (3) 이번 호 우리 분야 논문들과 어휘가 먼 순으로 최대 10편을 `Outlier Horizons` 분야로 싣습니다. 각 논문에는 이어지는 장비 이름이 붙습니다(초록 표현 기준이며, 그 장비를 썼다는 뜻은 아님).
+- **제안 규칙**: 양자 제안 의무를 없애고 `proposals` 설정대로 씁니다. 기본값은 5개 중 아웃라이어 2개 이상, 연구실 장비로 시료를 만들고 측정하는 실험 제안 3개 이상, 시뮬레이션·양자 계산만으로 끝나는 제안 1개 이하입니다. 제안마다 `장비` 줄과 `아웃라이어` 표시가 붙습니다.
+- 교차 갭 집계의 조합을 `gaps.mine`, `gaps.ext`로 옮기고 펨토초 레이저, 스퍼터, 웨어러블, 6G 같은 항목을 더했습니다.
+- 분야가 8개로 늘어 `llm.papers_per_topic`을 10에서 8로 줄였습니다. OpenAlex 호출은 주당 약 160회에서 약 280회로 늘어납니다.
+- 끄려면 `horizon.enabled: false`. 장비가 바뀌면 `lab.capabilities`만 고치면 됩니다.
