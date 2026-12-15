@@ -131,12 +131,11 @@ horizon:
     - {name: "Light: Science & Applications", issn: 2047-7538}
     - {name: Advanced Materials, issn: 0935-9648}
 
-# ---- 연구 제안 구성 (v7)
+# ---- 연구 제안 구성 (v8). 추천 주제는 두 갈래로 낸다.
 proposals:
-  count: 5                  # 제안 개수
-  min_outlier: 2            # 분야 밖 논문을 우리 장비·역량으로 옮기는 아웃라이어 제안 최소 개수
-  min_experimental: 3       # 연구실 장비로 시료를 만들고 측정해 검증하는 제안 최소 개수
-  max_simulation_only: 1    # 시뮬레이션·양자 계산만으로 끝나는 제안 최대 개수
+  theory: 1                 # 시뮬레이션·이론만으로 논문 출판이 가능한 주제 개수
+  experiment: 1             # 반드시 실험으로 검증해야 하는 주제 개수 (연구실 장비로 시료 제작·측정)
+  min_outlier: 2            # 그중 분야 밖 논문(Outlier Horizons)을 [P#] 근거로 엮는 주제 최소 개수 (전체 개수를 넘으면 전체로)
 
 # ---- 교차 갭 집계 (최근 1년, OpenAlex 건수). mine x ext 조합마다 호출 1회
 gaps:

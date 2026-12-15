@@ -324,7 +324,7 @@ PROMPT = r"""당신은 대학 연구실을 위한 주간 연구동향 리포트�
 - 각 분야의 story는 4개 문단(\n\n 구분), 전체 14-18문장으로 쓴다. 문단 구성: (1) 이번 호의 핵심 흐름과 가장 중요한 논문 (2) 논문별 방법을 구체적으로 (3) 결과, 논문 사이의 비교, 한계 (4) 우리 연구에 주는 의미와 남은 문제. 해당 분야 논문이 5편 이상이면 최소 5편을 [P#]로 직접 언급한다.
 - overview는 3개 문단(\n\n 구분)으로 쓴다. 분야 사이의 공통 흐름, 대비, 이번 호에서 가장 눈여겨볼 변화를 쓴다.
 - picks의 why는 3-4문장으로 쓴다. 무엇을 했고, 무엇이 새롭고, 우리 연구의 어디에 닿는지를 쓴다.
-- proposals는 각 항목을 구체적으로 쓴다. 어떤 논문의 무엇과 우리 분야의 무엇을 잇는지 [P#]로 밝히고, 실험 설계를 쓴다.
+- proposals는 각 항목을 구체적으로 쓴다. 어떤 논문의 무엇과 우리 분야의 무엇을 잇는지 [P#]로 밝히고, 연구 설계를 쓴다.
 {horizon_rule}
 [출력: JSON만]
 {{
@@ -342,11 +342,12 @@ PROMPT = r"""당신은 대학 연구실을 위한 주간 연구동향 리포트�
   {{"title":"제안 제목",
     "hook":"왜 지금 이 연구인지 2문장",
     "rationale":"근거와 배경 5-7문장. 논문의 무엇과 우리 분야의 무엇을 잇는지 [P#]로 표시",
-    "method":"연구 설계 3-4문장. 쓸 데이터, 모델, 장비, 비교 대상을 구체적으로",
-    "success":"성공 기준 1-2문장. 측정할 수 있는 지표와 목표(가정) 수준",
-    "first_step":"2-4주 안에 할 수 있는 가장 작은 첫 실험 2문장",
-    "kind":"outlier 또는 core (outlier = 분야 밖 논문을 우리 장비·역량으로 옮기는 제안)",
-    "equipment":"검증에 쓸 연구실 장비·역량 이름(위 목록 그대로, 여럿이면 쉼표). 계산만 하는 제안이면 \"시뮬레이션\"",
+    "method":"연구 설계 4-6문장. 쓸 데이터, 모델, 장비, 비교 대상을 구체적으로",
+    "success":"성공 기준 2문장. 측정하거나 계산할 수 있는 지표와 목표(가정) 수준. 논문 한 편이 되려면 무엇을 보여야 하는지",
+    "first_step":"2-4주 안에 할 수 있는 가장 작은 첫 실험(theory는 첫 계산) 2문장",
+    "kind":"theory 또는 experiment (theory = 시뮬레이션·이론만으로 논문 출판이 가능한 주제, experiment = 반드시 실험으로 검증해야 하는 주제)",
+    "outlier":true,
+    "equipment":"experiment는 쓸 연구실 장비·역량 이름(위 목록 그대로, 여럿이면 쉼표). theory는 쓸 계산 도구(예: RCWA, FDTD, 양자 회로 시뮬레이터)",
     "risk":"가장 큰 위험과 대안 2문장",
     "novelty":3}}
  ],
@@ -368,7 +369,7 @@ PROMPT_POLISH = r"""아래 JSON은 연구동향 리포트 초안이다. 한국�
 {style}
 
 [다듬기 규칙]
-- 내용, 수치, 논문 번호([P3] 같은 표지)와 그 위치, JSON 키, "topic"·"id"·"kind" 값, "novelty" 숫자는 바꾸지 않는다.
+- 내용, 수치, 논문 번호([P3] 같은 표지)와 그 위치, JSON 키, "topic"·"id"·"kind"·"outlier" 값, "novelty" 숫자는 바꾸지 않는다.
 - 새 사실을 더하지 않는다. 글을 줄이지 않는다. 길이는 같거나 조금 길어져도 된다.
 - 어색한 번역투, 명사 나열, 피동 남용, 같은 어미 반복을 고친다. 용어는 위 표기를 따른다.
 - 문단 구분(\n\n)을 그대로 유지한다.
@@ -507,17 +508,20 @@ def lab_caps():
 def prompt_rules(has_hz):
     """(아웃라이어 분야 서술 규칙, (제안 개수, 제안 구성 규칙)). 숫자는 config.yaml 의 proposals 에서 읽는다."""
     P = CFG.get("proposals") or {}
-    n = int(P.get("count", 5)); mo = int(P.get("min_outlier", 2)) if has_hz else 0
-    me = int(P.get("min_experimental", 3)); ms = int(P.get("max_simulation_only", 1))
+    nt, ne = int(P.get("theory", 1)), int(P.get("experiment", 1)); n = nt + ne
+    mo = min(int(P.get("min_outlier", 2)), n) if has_hz else 0
     hz = ""
     if has_hz:
         hz = (f"- 분야 \"{HZ}\"는 우리 키워드 밖에서 고른 논문이다(대표 저널, 우리 분야 논문과 어휘가 먼 순). 이 분야의 story는 다른 분야와 같은 4문단으로 쓰되, "
               "논문마다 어떤 문제를 풀었는지, 그 응용이 왜 우리 분야 밖인지, 우리 장비·역량으로 무엇을 옮겨 시험해 볼 수 있는지를 쓴다.\n")
-    rule = [f"- 각 제안은 우리 연구분야 하나 이상과, 다른 분야(분야 밖 논문 포함) 하나 이상을 잇는다. 이미 하는 연구의 작은 변형은 피하고, 분야 경계를 넘는 제안을 우선한다."]
-    if mo: rule.append(f"- 최소 {mo}개는 kind를 \"outlier\"로 하고, 분야 \"{HZ}\"의 논문을 [P#]로 직접 근거 삼아 그 문제나 응용을 우리 장비·역량으로 옮긴다.")
-    rule.append(f"- 최소 {me}개는 연구실 장비·역량({lab_caps()})으로 시료를 만들고 측정해 검증하는 실험 제안이다. method에 공정 조건(예: 박막 재료와 두께, 레이저 펄스 조건)과 측정 방법을 쓰고, equipment에 쓸 장비를 적는다.")
-    rule.append(f"- 시뮬레이션이나 양자 계산만으로 끝나는 제안은 최대 {ms}개로 한다. 양자 분야 제안은 넣어도 되지만 의무는 아니다.")
-    rule.append("- 응용처(예: 웨어러블, 통신, 센서, 에너지, 디스플레이)를 rationale에 구체적으로 적는다.")
+    rule = [f"- 추천 주제는 두 갈래로 낸다. kind가 \"theory\"인 주제 {nt}개, kind가 \"experiment\"인 주제 {ne}개를 이 순서로 쓴다.",
+            "- theory: 시뮬레이션과 이론만으로 논문을 낼 수 있는 주제다. 실험 없이도 새 결과(모델, 해석, 설계 규칙, 계산 성능 비교)가 나와야 한다. method에 계산 방법과 비교 대상을, equipment에 계산 도구를 쓴다.",
+            f"- experiment: 반드시 실험으로 검증해야 의미가 있는 주제다. 연구실 장비·역량({lab_caps()})으로 시료를 만들고 측정한다. method에 공정 조건(예: 박막 재료와 두께, 레이저 펄스 조건)과 측정 방법을 쓰고, equipment에 쓸 장비를 적는다. 시뮬레이션은 설계 보조로만 쓴다.",
+            "- 각 주제는 우리 연구분야 하나 이상과 다른 분야 하나 이상을 잇는다. 이미 하는 연구의 작은 변형은 피하고, 분야 경계를 넘는 주제를 우선한다. 양자 분야 주제는 넣어도 되지만 의무는 아니다."]
+    who = "모든 주제는" if mo >= n else f"최소 {mo}개 주제는"
+    if mo: rule.append(f"- {who} outlier를 true로 하고, 분야 \"{HZ}\"의 논문을 [P#]로 직접 근거 삼아 그 문제나 응용을 우리 분야로 옮긴다." + ("" if mo >= n else " 나머지는 outlier를 false로 해도 된다."))
+    else: rule.append("- outlier는 false로 한다.")
+    rule.append("- 응용처(예: 웨어러블, 통신, 센서, 에너지, 디스플레이)를 rationale에 구체적으로 적는다. 주제가 둘뿐이므로 rationale과 method를 충분히 자세히 쓴다.")
     return hz, (n, "\n".join(rule))
 
 def call_llm(papers, rs, gp):
@@ -555,7 +559,7 @@ PROMPT_EN = """Translate the JSON report below from Korean into English. The rea
 - Do not add facts, numbers, or claims that are not in the Korean text.
 
 [Rules]
-- Keep every JSON key, every "topic" value, every "id" value, every "kind" value, and every number (such as "novelty") exactly as given.
+- Keep every JSON key, every "topic" value, every "id" value, every "kind" and "outlier" value, and every number (such as "novelty") exactly as given.
 - Keep citation markers such as [P3] exactly as written, in the same place in the sentence.
 - Keep paragraph breaks (\\n\\n) inside "overview" and "story".
 - Output JSON only, with the same structure.
@@ -622,7 +626,7 @@ T = {
    t_over="총평", t_picks="주목 논문", t_ideas="연구 제안", t_refs="논문 목록", cnt="편",
    warn429="<div class='note'><b>수집 경고</b> OpenAlex 일일 호출 예산이 소진되어 Crossref로 일부 보완했습니다. 저장소 Secrets에 OPENALEX_API_KEY(무료)를 등록하면 해결됩니다.</div>",
    noai="<div class='note'><b>AI 서술 없음</b> 이번 호는 알고리즘 집계만으로 만들었습니다.<br>원인: {why}</div>",
-   over_h="이번 호 총평", watch="지켜볼 점", picks_h="이번 호에서 읽을 논문", ideas_h="미래 연구 제안", method="연구 설계", success="성공 기준", equipment="장비", outlier="아웃라이어", n_dup="이전 호와 겹쳐 제외", first="첫 실험", risk="위험",
+   over_h="이번 호 총평", watch="지켜볼 점", picks_h="이번 호에서 읽을 논문", ideas_h="미래 연구 제안", method="연구 설계", success="성공 기준", equipment="장비", outlier="아웃라이어", k_theory="이론·시뮬레이션", k_experiment="실험 검증", n_dup="이전 호와 겹쳐 제외", first="첫 실험", risk="위험",
    stars="★은 AI가 매긴 새로움 점수이며, 검증된 값이 아닙니다.", caveat="이번 호의 한계", refs_h="논문 목록", abstract="초록", noabs="초록 없음", pre="[프리프린트] ",
    app="부록: 집계 지표", rising="급상승 표현 (직전 90일 대비)", this="이번", prev="이전", gaps="최근 1년 교차 논문이 적은 조합", cross="교차", exp="기대",
    foot="OpenAlex·Crossref·arXiv의 제목과 초록을 기준으로 했습니다. AI 서술은 수집된 논문만 근거로 했으나 틀릴 수 있으니 원문을 확인하세요.", gen=" 서술 생성: ", jr="검색 대상 저널",
@@ -631,7 +635,7 @@ T = {
    t_over="Overview", t_picks="Top picks", t_ideas="Proposals", t_refs="References", cnt=" papers",
    warn429="<div class='note'><b>Collection warning</b> The OpenAlex daily budget ran out, so Crossref filled part of the list. Add a free OPENALEX_API_KEY to the repository secrets to fix this.</div>",
    noai="<div class='note'><b>No AI narrative</b> This issue uses algorithmic counts only.<br>Cause: {why}</div>",
-   over_h="Overview", watch="Watch next", picks_h="Papers to read this issue", ideas_h="Future research proposals", method="Design", success="Success criteria", equipment="Equipment", outlier="Outlier", n_dup="repeats excluded", first="First step", risk="Risk",
+   over_h="Overview", watch="Watch next", picks_h="Papers to read this issue", ideas_h="Future research proposals", method="Design", success="Success criteria", equipment="Equipment", outlier="Outlier", k_theory="Theory & simulation", k_experiment="Experimental", n_dup="repeats excluded", first="First step", risk="Risk",
    stars="Stars show the novelty score given by the AI. They are not verified values.", caveat="Limits of this issue", refs_h="References", abstract="Abstract", noabs="No abstract", pre="[Preprint] ",
    app="Appendix: metrics", rising="Rising terms (vs. previous 90 days)", this="now", prev="before", gaps="Pairs with few joint papers in the last year", cross="joint", exp="expected",
    foot="Based on titles and abstracts from OpenAlex, Crossref, and arXiv. The AI text uses only the collected papers, but it can be wrong. Check the original papers.", gen=" Text generated by: ", jr="Journals searched",
@@ -691,7 +695,19 @@ def prop_rows(p, X):
         if p.get(k): r += f"<div class='row'><b>{X[k]}</b>{esc(p.get(k))}</div>"
     return r
 
-def is_outlier(p): return str(p.get("kind", "")).strip().lower() == "outlier"
+def is_outlier(p):
+    v = p.get("outlier")
+    return v is True or str(v).strip().lower() in ("true", "yes", "1")
+
+def kind_label(p, X):
+    k = str(p.get("kind", "")).strip().lower()
+    return X.get(f"k_{k}", "") if k in ("theory", "experiment") else ""
+
+def prop_tags(p, X):
+    return "".join(f"<span class='tag'>{esc(t)}</span>" for t in (kind_label(p, X), X["outlier"] if is_outlier(p) else "") if t)
+
+def prop_prefix(p, X):
+    return "".join(f"[{t}] " for t in (kind_label(p, X), X["outlier"] if is_outlier(p) else "") if t)
 
 def dup_span(X):
     return f"<span><b>{STATUS['dup']}</b>{X['n_dup']}</span>" if STATUS.get("dup") else ""
@@ -743,7 +759,7 @@ def build_page(papers, base, gp, rs, res, lang="ko"):
     if props:
         h.append(f"<div id='ideas' class='kicker'>Next research</div><h2>{X['ideas_h']}</h2>")
         for p in props:
-            tag = f"<span class='tag'>{X['outlier']}</span>" if is_outlier(p) else ""
+            tag = prop_tags(p, X)
             h.append(f"<div class='prop'><h3>{esc(p.get('title'))}{tag}<span class='stars'>{stars(p.get('novelty'))}</span></h3><p>{esc(p.get('hook'))}</p>"
                      f"{prose(p.get('rationale'), ids)}{prop_rows(p, X)}<div class='row'><b>{X['first']}</b>{esc(p.get('first_step'))}</div><div class='row'><b>{X['risk']}</b>{esc(p.get('risk'))}</div></div>")
         h.append(f"<p class='note'>{X['stars']}</p>")
@@ -782,7 +798,7 @@ def build_page(papers, base, gp, rs, res, lang="ko"):
         if s.get("watch"): t += [f"{X['txt_watch']}: {s['watch']}", ""]
     if props:
         t.append(f"## {X['txt_ideas']}")
-        for p in props: t += [f"* {'[' + X['outlier'] + '] ' if is_outlier(p) else ''}{p.get('title')} ({X['txt_nov']} {p.get('novelty')}/5)", f"  {p.get('hook')}", f"  {strip(p.get('rationale'))}", *[f"  {X[k]}: {p.get(k)}" for k in ("method", "equipment", "success") if p.get(k)], f"  {X['txt_first']}: {p.get('first_step')}", f"  {X['txt_risk']}: {p.get('risk')}", ""]
+        for p in props: t += [f"* {prop_prefix(p, X)}{p.get('title')} ({X['txt_nov']} {p.get('novelty')}/5)", f"  {p.get('hook')}", f"  {strip(p.get('rationale'))}", *[f"  {X[k]}: {p.get(k)}" for k in ("method", "equipment", "success") if p.get(k)], f"  {X['txt_first']}: {p.get('first_step')}", f"  {X['txt_risk']}: {p.get('risk')}", ""]
     t.append(f"## {X['txt_refs']}")
     for tn, ps in topics:
         for p in shown[tn]: t.append(f"[{ids_of.get(id(p),'')}] {p['title']} | {p['venue']} | {p['date']} | {p['url']}")
