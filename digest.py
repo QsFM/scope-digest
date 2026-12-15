@@ -505,23 +505,32 @@ def lab_caps():
     caps = list(((CFG.get("lab") or {}).get("capabilities") or {}).keys())
     return ", ".join(caps) if caps else "(설정 없음)"
 
+def _split(v, default):
+    """proposals.theory / experiment 값: {core: n, outlier: m} 또는 숫자(전부 core)."""
+    if isinstance(v, dict): return int(v.get("core", 0)), int(v.get("outlier", 0))
+    if v is None: return default
+    return int(v), 0
+
 def prompt_rules(has_hz):
-    """(아웃라이어 분야 서술 규칙, (제안 개수, 제안 구성 규칙)). 숫자는 config.yaml 의 proposals 에서 읽는다."""
+    """(아웃라이어 분야 서술 규칙, (제안 개수, 제안 구성 규칙)). 개수는 config.yaml 의 proposals 에서 읽는다."""
     P = CFG.get("proposals") or {}
-    nt, ne = int(P.get("theory", 1)), int(P.get("experiment", 1)); n = nt + ne
-    mo = min(int(P.get("min_outlier", 2)), n) if has_hz else 0
+    tc, to = _split(P.get("theory"), (1, 1)); ec, eo = _split(P.get("experiment"), (1, 1))
+    n = tc + to + ec + eo
     hz = ""
     if has_hz:
         hz = (f"- 분야 \"{HZ}\"는 우리 키워드 밖에서 고른 논문이다(대표 저널, 우리 분야 논문과 어휘가 먼 순). 이 분야의 story는 다른 분야와 같은 4문단으로 쓰되, "
               "논문마다 어떤 문제를 풀었는지, 그 응용이 왜 우리 분야 밖인지, 우리 장비·역량으로 무엇을 옮겨 시험해 볼 수 있는지를 쓴다.\n")
-    rule = [f"- 추천 주제는 두 갈래로 낸다. kind가 \"theory\"인 주제 {nt}개, kind가 \"experiment\"인 주제 {ne}개를 이 순서로 쓴다.",
-            "- theory: 시뮬레이션과 이론만으로 논문을 낼 수 있는 주제다. 실험 없이도 새 결과(모델, 해석, 설계 규칙, 계산 성능 비교)가 나와야 한다. method에 계산 방법과 비교 대상을, equipment에 계산 도구를 쓴다.",
-            f"- experiment: 반드시 실험으로 검증해야 의미가 있는 주제다. 연구실 장비·역량({lab_caps()})으로 시료를 만들고 측정한다. method에 공정 조건(예: 박막 재료와 두께, 레이저 펄스 조건)과 측정 방법을 쓰고, equipment에 쓸 장비를 적는다. 시뮬레이션은 설계 보조로만 쓴다.",
-            "- 각 주제는 우리 연구분야 하나 이상과 다른 분야 하나 이상을 잇는다. 이미 하는 연구의 작은 변형은 피하고, 분야 경계를 넘는 주제를 우선한다. 양자 분야 주제는 넣어도 되지만 의무는 아니다."]
-    who = "모든 주제는" if mo >= n else f"최소 {mo}개 주제는"
-    if mo: rule.append(f"- {who} outlier를 true로 하고, 분야 \"{HZ}\"의 논문을 [P#]로 직접 근거 삼아 그 문제나 응용을 우리 분야로 옮긴다." + ("" if mo >= n else " 나머지는 outlier를 false로 해도 된다."))
-    else: rule.append("- outlier는 false로 한다.")
-    rule.append("- 응용처(예: 웨어러블, 통신, 센서, 에너지, 디스플레이)를 rationale에 구체적으로 적는다. 주제가 둘뿐이므로 rationale과 method를 충분히 자세히 쓴다.")
+    order = [(k, o, c) for k, o, c in (("theory", "false", tc), ("theory", "true", to), ("experiment", "false", ec), ("experiment", "true", eo)) if c]
+    seq = ", ".join(f"kind \"{k}\"·outlier {o} {c}개" for k, o, c in order)
+    rule = [f"- 추천 주제는 {n}개를 이 순서로 쓴다: {seq}.",
+            "- kind \"theory\": 시뮬레이션과 이론만으로 논문을 낼 수 있는 주제다. 실험 없이도 새 결과(모델, 해석, 설계 규칙, 계산 성능 비교)가 나와야 한다. method에 계산 방법과 비교 대상을, equipment에 계산 도구를 쓴다.",
+            f"- kind \"experiment\": 반드시 실험으로 검증해야 의미가 있는 주제다. 연구실 장비·역량({lab_caps()})으로 시료를 만들고 측정한다. method에 공정 조건(예: 박막 재료와 두께, 레이저 펄스 조건)과 측정 방법을 쓰고, equipment에 쓸 장비를 적는다. 시뮬레이션은 설계 보조로만 쓴다.",
+            "- outlier false: 기존 연구분야(위 연구분야 목록) 안의 주제다. 이번 호 기존 분야 논문을 [P#]로 근거 삼아 지금 하는 연구의 다음 단계를 잡는다. 분야 밖 논문은 근거로 쓰지 않는다."]
+    if has_hz:
+        rule.append(f"- outlier true: 기존 연구분야 하나와 분야 \"{HZ}\"의 논문을 엮는 아웃라이어 주제다. 두 쪽 논문을 모두 [P#]로 근거 삼고, 분야 밖 논문의 문제나 응용을 우리 분야로 옮긴다.")
+    else:
+        rule.append("- outlier true: 이번 호에는 분야 밖 논문이 없으므로, 서로 다른 기존 연구분야 둘을 엮는 주제로 쓴다. 두 분야 논문을 모두 [P#]로 근거 삼는다.")
+    rule.append("- 양자 분야 주제는 넣어도 되지만 의무는 아니다. 응용처(예: 웨어러블, 통신, 센서, 에너지, 디스플레이)를 rationale에 구체적으로 적고, rationale과 method를 충분히 자세히 쓴다.")
     return hz, (n, "\n".join(rule))
 
 def call_llm(papers, rs, gp):
