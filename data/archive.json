@@ -58,5 +58,10 @@
   "ko": "양자 시뮬레이션 고도화와 고차원 최적화의 접점 확장이 연구 효율성을 높인다.",
   "en": "This issue: 360 papers, 5 fields",
   "has_en": true
+ },
+ "2026-12-17": {
+  "ko": "물리 정보 기반 대리 모델과 박막·메타표면 결합 연구가 급증했다",
+  "en": "Physics-Informed Surrogate Models and Thin-Film Metasurface Integration Surge",
+  "has_en": true
  }
 }
